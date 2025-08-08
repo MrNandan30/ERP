@@ -1,0 +1,47 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String
+  users User[]
+}
+
+model User {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  password    String
+  roleId      Int
+  role        Role         @relation(fields: [roleId], references: [id])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  leaves      Leave[]
+  attendances Attendance[]
+}
+
+model Attendance {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id])
+  checkIn   DateTime
+  checkOut  DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Leave {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  reason    String
+  fromDate  DateTime
+  toDate    DateTime
+  status    String   @default("Pending")
+  createdAt DateTime @default(now())
+}
